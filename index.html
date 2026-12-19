@@ -165,5 +165,45 @@
     }, { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach(section => observer.observe(section));
   </script>
+
+  <button id="lf-audio-toggle" type="button" aria-label="Tocar musica" style="position:fixed;bottom:16px;right:16px;z-index:9999;border:1px solid #777;border-radius:50%;width:44px;height:44px;background:#151515;color:white;cursor:pointer;font-size:18px">♫</button>
+  <audio id="lf-audio" preload="none"></audio>
+  <script>
+  (() => {
+    const tracks = ["yt.mp3", "l.mp3", "r.mp3"];
+    const audio = document.getElementById("lf-audio");
+    const button = document.getElementById("lf-audio-toggle");
+    let index = 0;
+    try {
+      const last = Number(localStorage.getItem("lf-start-track") ?? "-1");
+      index = Number.isInteger(last) && last >= 0 && last < tracks.length ? (last + 1) % tracks.length : 0;
+      localStorage.setItem("lf-start-track", String(index));
+    } catch (_) {}
+    audio.src = "assets/" + tracks[index];
+    audio.volume = 0.35;
+    let manualPause = false;
+    const play = () => audio.play().catch(() => {});
+    const start = () => { if (!manualPause && audio.paused) play(); };
+    document.addEventListener("click", start, {once:true});
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      document.removeEventListener("click", start);
+      if (audio.paused) { manualPause = false; play(); }
+      else { manualPause = true; audio.pause(); }
+    });
+    audio.addEventListener("play", () => {
+      button.textContent = "⏸"; button.setAttribute("aria-label", "Pausar musica");
+    });
+    audio.addEventListener("pause", () => {
+      button.textContent = "♫"; button.setAttribute("aria-label", "Tocar musica");
+    });
+    audio.addEventListener("ended", () => {
+      index = (index + 1) % tracks.length;
+      audio.src = "assets/" + tracks[index];
+      if (!manualPause) play();
+    });
+    play();
+  })();
+  </script>
 </body>
 </html>
