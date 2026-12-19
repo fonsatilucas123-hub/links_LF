@@ -72,8 +72,21 @@
       .reveal { opacity:1; transform:none; }
     }
   </style>
+
+<style>
+body.lf-locked { overflow:hidden; }
+#lf-entry { position:fixed; inset:0; z-index:10000; background:#050307; display:grid; place-items:center; }
+#lf-entry[hidden] { display:none; }
+.lf-entry-art { position:relative; width:min(100vw,177.68dvh); aspect-ratio:1672/941; }
+.lf-entry-art img { display:block; width:100%; height:100%; }
+#lf-enter { position:absolute; top:78%; left:50%; transform:translate(-50%,-50%); background:#09060eeb; color:white; border:1px solid #a855f7; border-radius:6px; padding:10px 26px; font:bold clamp(12px,1.5vw,18px) Arial,sans-serif; letter-spacing:.15em; cursor:pointer; box-shadow:0 0 18px #7e22ce88; }
+#lf-enter:hover,#lf-enter:focus-visible { background:#351054; outline:2px solid #d8b4fe; }
+</style>
 </head>
-<body>
+<body class="lf-locked">
+<div id="lf-entry" role="dialog" aria-modal="true" aria-label="Entrada do site">
+<div class="lf-entry-art"><img src="assets/entrada.webp" alt="Fonsatilf"><button id="lf-enter" type="button">ENTRAR</button></div>
+</div>
   <header class="hero" id="topo">
     <div class="hero-content">
       <p class="eyebrow">WELCOME TO</p>
@@ -184,7 +197,15 @@
     let manualPause = false;
     const play = () => audio.play().catch(() => {});
     const start = () => { if (!manualPause && audio.paused) play(); };
-    document.addEventListener("click", start, {once:true});
+    const entry = document.getElementById("lf-entry");
+    const content = [...document.body.children].filter(el => el !== entry && el.tagName !== "SCRIPT");
+    content.forEach(el => el.inert = true);
+    document.getElementById("lf-enter").addEventListener("click", () => {
+      start();
+      entry.hidden = true;
+      document.body.classList.remove("lf-locked");
+      content.forEach(el => el.inert = false);
+    }, {once:true});
     button.addEventListener("click", event => {
       event.stopPropagation();
       document.removeEventListener("click", start);
@@ -202,7 +223,6 @@
       audio.src = "assets/" + tracks[index];
       if (!manualPause) play();
     });
-    play();
   })();
   </script>
 </body>
